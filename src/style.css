@@ -1,0 +1,558 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+:root {
+  font-family: "Manrope", sans-serif;
+  color: #eef2f8;
+  background: #0b111b;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+  font-weight: 400;
+
+  --muted: #a5afbf;
+  --line: #263344;
+  --panel: #121c29;
+  --mint: #55d6be;
+  --violet: #9d8bff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #0b111b;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 3px;
+}
+
+.app-shell {
+  max-width: 1440px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 0 6.5%;
+}
+
+.topbar {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  border: 0;
+  background: transparent;
+  color: #eef2f8;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.brand-mark {
+  margin-right: 0.5rem;
+  color: var(--mint);
+  font-size: 1.5rem;
+}
+
+.brand-light {
+  color: var(--mint);
+}
+
+nav {
+  display: flex;
+  gap: 24px;
+}
+
+nav button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+nav button:hover {
+  color: #ffffff;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 100px 0 76px;
+}
+
+.eyebrow,
+.step-tag {
+  color: var(--mint);
+  font: 500 0.73rem "DM Mono", monospace;
+  letter-spacing: 0.12em;
+}
+
+.hero h1 {
+  position: relative;
+  z-index: 1;
+  margin: 18px 0;
+  color: #eef2f8;
+  font-size: clamp(2.5rem, 6vw, 5.2rem);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+}
+
+.hero h1 span {
+  color: var(--mint);
+}
+
+.hero > p,
+.lead {
+  position: relative;
+  z-index: 1;
+  max-width: 610px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.primary,
+.secondary {
+  padding: 13px 18px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.primary {
+  border: 1px solid var(--mint);
+  background: var(--mint);
+  color: #09201d;
+}
+
+.primary:hover {
+  background: #8ce9d7;
+}
+
+.secondary {
+  border: 1px solid #536276;
+  background: transparent;
+  color: #eef2f8;
+}
+
+.secondary:hover {
+  border-color: var(--mint);
+}
+
+.hero-equation {
+  position: absolute;
+  right: 4%;
+  bottom: 20px;
+  color: #72839a;
+  font: 600 clamp(2rem, 5vw, 4.5rem) "DM Mono", monospace;
+  opacity: 0.35;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-bottom: 72px;
+}
+
+.feature-card,
+.lesson-card,
+.diagram-card,
+.control-panel,
+.canvas-panel {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.feature-card {
+  padding: 24px;
+  text-align: left;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.feature-card:hover {
+  transform: translateY(-3px);
+  border-color: #687c91;
+}
+
+.feature-card > span {
+  color: var(--mint);
+  font: 0.7rem "DM Mono", monospace;
+}
+
+.feature-card h2,
+.lesson-card h2 {
+  color: #eef2f8;
+  font-size: 1.2rem;
+}
+
+.feature-card p,
+.lesson-card p {
+  color: var(--muted);
+  line-height: 1.75;
+}
+
+.workspace {
+  padding: 56px 0 72px;
+}
+
+.workspace h1 {
+  color: #eef2f8;
+  font-size: clamp(2.1rem, 4vw, 3.5rem);
+}
+
+.lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.8fr);
+  gap: 22px;
+  margin-top: 28px;
+}
+
+.diagram-card,
+.control-panel {
+  padding: 22px;
+}
+
+.triangle-svg {
+  display: block;
+  width: 100%;
+  max-height: 390px;
+}
+
+.diagram-label,
+.area-label {
+  fill: #f1f4fa;
+  font: 12px "DM Mono", monospace;
+}
+
+.area-label {
+  fill: #e1e8f2;
+  font-size: 11px;
+}
+
+.muted,
+.small-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.control-panel h2 {
+  margin-top: 0;
+  color: #eef2f8;
+  font-size: 1.1rem;
+}
+
+.control-panel label {
+  display: flex;
+  justify-content: space-between;
+  margin: 22px 0 8px;
+  color: #eef2f8;
+}
+
+.control-panel output {
+  color: var(--mint);
+  font-family: "DM Mono", monospace;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--mint);
+}
+
+.result-box,
+.formula-box {
+  margin-top: 22px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #0c1520;
+}
+
+.result-box > span,
+.formula-box > span {
+  color: var(--muted);
+  font: 0.67rem "DM Mono", monospace;
+  letter-spacing: 0.08em;
+}
+
+.result-box strong,
+.formula-box strong {
+  display: block;
+  margin: 10px 0;
+  color: #eef2f8;
+  font: 1.15rem "DM Mono", monospace;
+}
+
+.result-box p {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.callout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid #38465b;
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+.callout > span {
+  color: var(--mint);
+}
+
+.callout p {
+  margin: 0;
+}
+
+.callout strong {
+  color: #eef2f8;
+}
+
+.narrow {
+  max-width: 780px;
+}
+
+.lesson-card {
+  margin-top: 18px;
+  padding: 24px;
+  text-align: left;
+}
+
+.lesson-card .secondary {
+  margin-top: 8px;
+}
+
+.answer-row {
+  display: flex;
+  gap: 10px;
+}
+
+.answer-row input {
+  min-width: 0;
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #45556a;
+  border-radius: 7px;
+  background: #0b111b;
+  color: #ffffff;
+}
+
+.answer-row input::placeholder {
+  color: #8793a4;
+}
+
+.feedback,
+.success {
+  padding: 12px;
+  border-radius: 7px;
+  background: #0b111b;
+}
+
+.feedback {
+  color: #eef2f8 !important;
+}
+
+.success {
+  color: var(--mint) !important;
+}
+
+.canvas-panel {
+  height: min(58vw, 480px);
+  min-height: 300px;
+  overflow: hidden;
+  padding: 0;
+}
+
+.canvas-panel canvas {
+  display: block;
+  touch-action: none;
+}
+
+.compact-controls {
+  display: flex;
+  max-width: 650px;
+  gap: 30px;
+  margin-top: 18px;
+}
+
+.compact-controls label {
+  flex: 1;
+  color: var(--muted);
+}
+
+.compact-controls input {
+  display: block;
+}
+
+.compact-controls output {
+  color: var(--mint);
+  font-family: "DM Mono", monospace;
+}
+
+.experience-canvas {
+  touch-action: none;
+}
+
+.experience-area-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.experience-area-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.experience-area-card span {
+  display: block;
+  color: var(--muted);
+  font: 0.67rem "DM Mono", monospace;
+  letter-spacing: 0.06em;
+}
+
+.experience-area-card strong {
+  display: block;
+  margin-top: 10px;
+  color: #eef2f8;
+  font: 1.1rem "DM Mono", monospace;
+}
+
+footer {
+  display: flex;
+  min-height: 70px;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+footer span:first-child {
+  color: var(--mint);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    padding: 0 5%;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    padding: 17px 0;
+  }
+
+  nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  nav button {
+    padding: 6px 0;
+    font-size: 0.85rem;
+  }
+
+  .hero {
+    padding: 68px 0 52px;
+  }
+
+  .hero-equation {
+    right: 2%;
+    bottom: 8px;
+    font-size: 2rem;
+  }
+
+  .feature-grid,
+  .lab-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .diagram-card {
+    padding: 12px;
+  }
+
+  .triangle-svg {
+    max-height: 310px;
+  }
+
+  .compact-controls {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .experience-area-grid {
+    grid-template-columns: 1fr;
+  }
+
+  footer {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    padding: 16px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
