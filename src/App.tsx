@@ -1,7 +1,11 @@
-import { useState } from "react";
-import { hypotenuse } from "./math";
+import { useRef, useState } from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
+import { classifyTriangle, hypotenuse } from "./math";
 import Rearrangement from "./Rearrangement";
+import Trail from "./Trail";
 import "./style.css";
+import "./phase1-additions.css";
+import "./trail.css";
 
 type Page = "inicio" | "laboratorio" | "trilha" | "rearranjo";
 type LabMode = "calcular-hipotenusa" | "descobrir-cateto";
@@ -9,18 +13,96 @@ type LabMode = "calcular-hipotenusa" | "descobrir-cateto";
 const MAX_CATETO = 20;
 const MAX_HIPOTENUSA = 28;
 
+type DragOrigin = {
+  side: "a" | "b";
+  x: number;
+  y: number;
+  value: number;
+  scale: number;
+};
+
 function TriangleDiagram({
   a,
   b,
   c,
+  onChangeA,
+  onChangeB,
 }: {
   a: number;
   b: number;
   c: number;
+  onChangeA: (value: number) => void;
+  onChangeB: (value: number) => void;
 }) {
-  const scale = Math.min(6, 300 / (a + b));
-  const x = 180;
-  const y = 250;
+  const svgRef = useRef<SVGSVGElement>(null);
+  const dragOrigin = useRef<DragOrigin | null>(null);
+  const viewWidth = 720;
+  const viewHeight = 520;
+  const scale = Math.min(620 / (a + 2 * b), 400 / (2 * a + b));
+  const boundsWidth = (a + 2 * b) * scale;
+  const boundsHeight = (2 * a + b) * scale;
+  const x = (viewWidth - boundsWidth) / 2 + b * scale;
+  const y = (viewHeight - boundsHeight) / 2 + (a + b) * scale;
+
+  function svgPoint(clientX: number, clientY: number) {
+    const svg = svgRef.current;
+    const matrix = svg?.getScreenCTM();
+    if (!svg || !matrix) return null;
+    const point = svg.createSVGPoint();
+    point.x = clientX;
+    point.y = clientY;
+    const local = point.matrixTransform(matrix.inverse());
+    return { x: local.x, y: local.y };
+  }
+
+  function startDrag(
+    event: PointerEvent<SVGCircleElement>,
+    side: "a" | "b",
+    value: number,
+  ) {
+    const point = svgPoint(event.clientX, event.clientY);
+    const svg = svgRef.current;
+    if (!point || !svg) return;
+    dragOrigin.current = { side, x: point.x, y: point.y, value, scale };
+    svg.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  }
+
+  function moveHandle(event: PointerEvent<SVGSVGElement>) {
+    const origin = dragOrigin.current;
+    if (!origin) return;
+    const point = svgPoint(event.clientX, event.clientY);
+    if (!point) return;
+    const delta = origin.side === "a"
+      ? (point.x - origin.x) / origin.scale
+      : (origin.y - point.y) / origin.scale;
+    const next = Math.max(1, Math.min(MAX_CATETO, Math.round((origin.value + delta) * 4) / 4));
+    if (origin.side === "a") onChangeA(next);
+    else onChangeB(next);
+  }
+
+  function stopDrag(event: PointerEvent<SVGSVGElement>) {
+    dragOrigin.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  }
+
+  function handleKeyDown(
+    event: KeyboardEvent<SVGCircleElement>,
+    side: "a" | "b",
+    value: number,
+  ) {
+    const step = event.shiftKey ? 1 : 0.25;
+    const increase = event.key === "ArrowRight" || event.key === "ArrowUp";
+    const decrease = event.key === "ArrowLeft" || event.key === "ArrowDown";
+    if (!increase && !decrease) return;
+    event.preventDefault();
+    const next = Math.max(1, Math.min(MAX_CATETO, value + (increase ? step : -step)));
+    if (side === "a") onChangeA(next);
+    else onChangeB(next);
+  }
+  
 
   const px = x;
   const py = y;
@@ -53,27 +135,17 @@ function TriangleDiagram({
     `${px + offsetX},${py + offsetY}`,
   ].join(" ");
 
-  const midpointA = {
-    x: px + (a * scale) / 2,
-    y: py + (a * scale) / 2,
-  };
-
-  const midpointB = {
-    x: qx + (b * scale) / 2,
-    y: qy - (b * scale) / 2,
-  };
-
-  const midpointC = {
-    x: px + (a * scale + offsetX) / 2,
-    y: py + (-b * scale + offsetY) / 2,
-  };
-
   return (
     <svg
+      ref={svgRef}
       className="triangle-svg"
-      viewBox="0 0 600 500"
-      role="img"
-      aria-label={`Triângulo retângulo com catetos ${a.toFixed(2)} e ${b.toFixed(2)}, e hipotenusa ${c.toFixed(2)}`}
+      viewBox="0 0 720 520"
+      onPointerMove={moveHandle}
+      onPointerUp={stopDrag}
+      onPointerCancel={stopDrag}
+      onLostPointerCapture={() => { dragOrigin.current = null; }}
+      role="group"
+      aria-label={`Experimento: triângulo retângulo com catetos ${a.toFixed(2)} e ${b.toFixed(2)}, e hipotenusa ${c.toFixed(2)}. Os pontos destacados podem ser ajustados com mouse, toque ou teclado.`}
     >
       <polygon
         points={squareA}
@@ -114,32 +186,36 @@ function TriangleDiagram({
         strokeWidth="2"
       />
 
-      <text
-        x={midpointA.x}
-        y={midpointA.y}
-        textAnchor="middle"
-        className="area-label"
-      >
-        a² = {(a * a).toFixed(2)}
-      </text>
-
-      <text
-        x={midpointB.x}
-        y={midpointB.y}
-        textAnchor="middle"
-        className="area-label"
-      >
-        b² = {(b * b).toFixed(2)}
-      </text>
-
-      <text
-        x={midpointC.x}
-        y={midpointC.y}
-        textAnchor="middle"
-        className="area-label"
-      >
-        c² = {(c * c).toFixed(2)}
-      </text>
+      <circle
+        cx={qx}
+        cy={qy}
+        r="11"
+        className="vertex-handle vertex-handle-a"
+        role="slider"
+        tabIndex={0}
+        aria-label="Ajustar cateto a; use as setas do teclado"
+        aria-valuemin={1}
+        aria-valuemax={MAX_CATETO}
+        aria-valuenow={a}
+        aria-valuetext={`${a} unidades`}
+        onPointerDown={(event) => startDrag(event, "a", a)}
+        onKeyDown={(event) => handleKeyDown(event, "a", a)}
+      />
+      <circle
+        cx={rx}
+        cy={ry}
+        r="11"
+        className="vertex-handle vertex-handle-b"
+        role="slider"
+        tabIndex={0}
+        aria-label="Ajustar cateto b; use as setas do teclado"
+        aria-valuemin={1}
+        aria-valuemax={MAX_CATETO}
+        aria-valuenow={b}
+        aria-valuetext={`${b} unidades`}
+        onPointerDown={(event) => startDrag(event, "b", b)}
+        onKeyDown={(event) => handleKeyDown(event, "b", b)}
+      />
 
       <text
         x={(px + qx) / 2}
@@ -151,17 +227,18 @@ function TriangleDiagram({
       </text>
 
       <text
-        x={qx + 10}
+        x={qx - 12}
         y={(qy + ry) / 2}
+        textAnchor="end"
         className="diagram-label"
       >
         b = {b.toFixed(2)}
       </text>
 
       <text
-        x={(px + rx) / 2 - 12}
-        y={(py + ry) / 2}
-        textAnchor="end"
+        x={(px + rx) / 2 + 12}
+        y={(py + ry) / 2 + 12}
+        textAnchor="start"
         className="diagram-label"
       >
         c = {c.toFixed(2)}
@@ -177,11 +254,8 @@ export default function App() {
   const [a, setA] = useState(3);
   const [b, setB] = useState(4);
   const [hypotenuseControl, setHypotenuseControl] = useState(5);
-  const [answer, setAnswer] = useState("");
-  const [feedback, setFeedback] = useState("");
-  const [completed, setCompleted] = useState(
-    () => localStorage.getItem("pitagoras-trilha-concluida") === "true",
-  );
+  const [verifySides, setVerifySides] = useState({ a: "3", b: "4", c: "5" });
+  const [triangleFeedback, setTriangleFeedback] = useState("");
 
   const displayedB =
     labMode === "descobrir-cateto"
@@ -217,33 +291,40 @@ export default function App() {
   }
 
   function changeKnownCathetus(value: number) {
-    const maximumAllowed = Math.min(MAX_CATETO, hypotenuseControl - 1);
+    const maximumAllowed = Math.min(MAX_CATETO, hypotenuseControl - 0.25);
     setA(Math.max(1, Math.min(value, maximumAllowed)));
   }
 
   function changeHypotenuse(value: number) {
-    const safeValue = Math.max(a + 1, value);
+    const safeValue = Math.max(a + 0.25, value);
     setHypotenuseControl(Math.min(MAX_HIPOTENUSA, safeValue));
   }
 
-  function checkAnswer() {
-    const value = Number(answer.replace(",", "."));
+  function changeMissingCathetus(value: number) {
+    const maximumB = Math.sqrt(Math.max(0, MAX_HIPOTENUSA ** 2 - a ** 2));
+    const safeB = Math.min(value, maximumB);
+    setHypotenuseControl(Math.min(MAX_HIPOTENUSA, Math.hypot(a, safeB)));
+  }
 
-    if (!Number.isFinite(value) || answer.trim() === "") {
-      setFeedback("Digite uma resposta numérica.");
+  function verifyTriangle() {
+    const sideA = Number(verifySides.a.trim().replace(",", "."));
+    const sideB = Number(verifySides.b.trim().replace(",", "."));
+    const sideC = Number(verifySides.c.trim().replace(",", "."));
+    const sideInputs = [verifySides.a, verifySides.b, verifySides.c];
+    if (sideInputs.some((side) => side.trim() === "") || [sideA, sideB, sideC].some((side) => !Number.isFinite(side) || side <= 0)) {
+      setTriangleFeedback("Informe três medidas positivas para analisar o triângulo.");
       return;
     }
-
-    if (Math.abs(value - 13) < 0.01) {
-      setFeedback("Correto! 5² + 12² = 25 + 144 = 169, e √169 = 13.");
-      setCompleted(true);
-      localStorage.setItem("pitagoras-trilha-concluida", "true");
+    const kind = classifyTriangle(sideA, sideB, sideC);
+    if (kind === "invalid") {
+      setTriangleFeedback("Essas medidas não formam um triângulo. A soma dos dois lados menores precisa ser maior que o maior lado.");
+    } else if (kind === "right") {
+      setTriangleFeedback("É um triângulo retângulo: os quadrados dos dois lados menores somam o quadrado do maior lado.");
     } else {
-      setFeedback(
-        "Ainda não. Eleve os catetos ao quadrado, some e tire a raiz.",
-      );
+      setTriangleFeedback(`As medidas formam um triângulo, mas ele não é retângulo (${kind === "acute" ? "acutângulo" : "obtusângulo"}).`);
     }
   }
+
 
   return (
     <div className="app-shell">
@@ -358,10 +439,23 @@ export default function App() {
 
             <div className="lab-grid">
               <div className="diagram-card">
-                <TriangleDiagram a={a} b={displayedB} c={displayedC} />
+                <TriangleDiagram
+                  a={a}
+                  b={displayedB}
+                  c={displayedC}
+                  onChangeA={labMode === "descobrir-cateto" ? changeKnownCathetus : setA}
+                  onChangeB={labMode === "descobrir-cateto" ? changeMissingCathetus : setB}
+                />
+                <div className="area-legend" aria-label="Valores das áreas fora do desenho">
+                  <div className="area-legend-item mint">a² = {(a * a).toFixed(2)} u²</div>
+                  <div className="area-legend-item amber">b² = {(displayedB ** 2).toFixed(2)} u²</div>
+                  <div className="area-legend-item rose">c² = {(displayedC ** 2).toFixed(2)} u²</div>
+                </div>
                 <p className="muted">
                   Os quadrados coloridos estão construídos sobre os catetos e a
-                  hipotenusa.
+                  hipotenusa. Arraste os pontos destacados: o cateto a varia na
+                  horizontal e o cateto b na vertical, mantendo o ângulo reto.
+                  Também é possível focar um ponto e usar as setas do teclado.
                 </p>
               </div>
 
@@ -378,6 +472,7 @@ export default function App() {
                       type="range"
                       min="1"
                       max={MAX_CATETO}
+                      step="0.25"
                       value={a}
                       onChange={(event) => setA(Number(event.target.value))}
                     />
@@ -390,6 +485,7 @@ export default function App() {
                       type="range"
                       min="1"
                       max={MAX_CATETO}
+                      step="0.25"
                       value={b}
                       onChange={(event) => setB(Number(event.target.value))}
                     />
@@ -404,6 +500,7 @@ export default function App() {
                       type="range"
                       min="2"
                       max={MAX_HIPOTENUSA}
+                      step="0.25"
                       value={hypotenuseControl}
                       onChange={(event) =>
                         changeHypotenuse(Number(event.target.value))
@@ -417,7 +514,8 @@ export default function App() {
                       id="known-cathetus"
                       type="range"
                       min="1"
-                      max={Math.min(MAX_CATETO, hypotenuseControl - 1)}
+                      max={Math.min(MAX_CATETO, hypotenuseControl - 0.25)}
+                      step="0.25"
                       value={a}
                       onChange={(event) =>
                         changeKnownCathetus(Number(event.target.value))
@@ -454,6 +552,18 @@ export default function App() {
                       : `b = √(${hypotenuseControl}² − ${a}²) = ${displayedB.toFixed(2)}`}
                   </strong>
                 </div>
+
+                <section className="triangle-check" aria-labelledby="triangle-check-title">
+                  <h3 id="triangle-check-title">Modo inverso: este triângulo é retângulo?</h3>
+                  <p>Digite três lados. A ordem não importa; o laboratório confere a desigualdade triangular e a relação entre os quadrados.</p>
+                  <div className="side-check-grid">
+                    <label htmlFor="check-side-a">Lado 1<input id="check-side-a" type="number" min="0.01" step="any" inputMode="decimal" value={verifySides.a} onChange={(event) => setVerifySides({ ...verifySides, a: event.target.value })} /></label>
+                    <label htmlFor="check-side-b">Lado 2<input id="check-side-b" type="number" min="0.01" step="any" inputMode="decimal" value={verifySides.b} onChange={(event) => setVerifySides({ ...verifySides, b: event.target.value })} /></label>
+                    <label htmlFor="check-side-c">Lado 3<input id="check-side-c" type="number" min="0.01" step="any" inputMode="decimal" value={verifySides.c} onChange={(event) => setVerifySides({ ...verifySides, c: event.target.value })} /></label>
+                  </div>
+                  <button className="secondary" type="button" onClick={verifyTriangle}>Verificar medidas</button>
+                  {triangleFeedback && <p className="feedback" role="status" aria-live="polite">{triangleFeedback}</p>}
+                </section>
               </aside>
             </div>
 
@@ -470,70 +580,7 @@ export default function App() {
         {page === "rearranjo" && <Rearrangement />}
 
         {page === "trilha" && (
-          <section className="workspace narrow">
-            <div className="eyebrow">TRILHA 01 / FUNDAMENTOS</div>
-            <h1>Do triângulo à descoberta</h1>
-            <p className="lead">
-              Explore o que torna um triângulo retângulo especial e pratique.
-            </p>
-
-            <article className="lesson-card">
-              <span className="step-tag">ETAPA 1 · EXPLORAR</span>
-              <h2>Conheça os lados</h2>
-              <p>
-                Um triângulo retângulo tem um ângulo de 90°. Os dois lados que
-                formam esse ângulo são os catetos. O lado oposto ao ângulo reto
-                é a hipotenusa e sempre é o maior lado.
-              </p>
-              <p>
-                No laboratório, experimente diferentes medidas e observe como
-                os quadrados construídos sobre os lados se relacionam.
-              </p>
-              <button
-                className="secondary"
-                onClick={() => navigate("laboratorio")}
-              >
-                Abrir laboratório
-              </button>
-            </article>
-
-            <article className="lesson-card">
-              <span className="step-tag">ETAPA 2 · PRATICAR</span>
-              <h2>Encontre a hipotenusa</h2>
-              <p>
-                Um triângulo retângulo tem catetos de 5 cm e 12 cm. Quanto mede
-                a hipotenusa?
-              </p>
-
-              <div className="answer-row">
-                <label className="sr-only" htmlFor="answer">
-                  Resposta em centímetros
-                </label>
-                <input
-                  id="answer"
-                  inputMode="decimal"
-                  value={answer}
-                  onChange={(event) => setAnswer(event.target.value)}
-                  placeholder="Sua resposta em cm"
-                />
-                <button className="primary" onClick={checkAnswer}>
-                  Verificar
-                </button>
-              </div>
-
-              {feedback && (
-                <p className="feedback" role="status">
-                  {feedback}
-                </p>
-              )}
-
-              {completed && (
-                <p className="success">
-                  Etapa concluída e salva neste dispositivo.
-                </p>
-              )}
-            </article>
-          </section>
+          <Trail onOpenLab={() => navigate("laboratorio")} />
         )}
       </main>
 
