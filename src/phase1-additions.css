@@ -1,0 +1,17 @@
+
+/* Alças interativas dos vértices no laboratório 2D. */
+.triangle-svg { touch-action: none; }
+.vertex-handle { cursor: grab; stroke: #0b111b; stroke-width: 3; touch-action: none; }
+.vertex-handle:active { cursor: grabbing; }
+.vertex-handle-a { fill: #55d6be; }
+.vertex-handle-b { fill: #ffbd69; }
+.vertex-handle:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.triangle-check { margin-top: 22px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: #0c1520; }
+.triangle-check h3 { margin: 0 0 8px; color: #eef2f8; font-size: 1rem; line-height: 1.45; }
+.triangle-check > p { margin: 0 0 12px; color: var(--muted); font-size: .82rem; line-height: 1.55; }
+.side-check-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.side-check-grid label { display: grid; gap: 6px; min-width: 0; margin: 0; color: var(--muted); font-size: .78rem; }
+.side-check-grid input { width: 100%; min-width: 0; padding: 9px 7px; border: 1px solid #45556a; border-radius: 6px; background: #0b111b; color: #fff; }
+.triangle-check > button { width: 100%; margin-top: 12px; }
+.triangle-check .feedback { margin: 12px 0 0; }
+@media (max-width: 400px) { .side-check-grid { gap: 5px; } .side-check-grid input { padding-inline: 4px; } }
